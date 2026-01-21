@@ -6,7 +6,8 @@ import {
   searchHeroes,
   createHero,
   updateHero,
-  deleteHero
+  deleteHero,
+  reorderHeroes
 } from '../controllers/heroController.js';
 import { authenticate } from '../middleware/auth.js';
 
@@ -19,6 +20,7 @@ router.get('/category/:category', getHeroesByCategory);
 router.get('/:id', getHeroById);
 
 // Protected routes (admin only)
+router.put('/reorder', authenticate, reorderHeroes);
 router.post('/', authenticate, createHero);
 router.put('/:id', authenticate, updateHero);
 router.delete('/:id', authenticate, deleteHero);

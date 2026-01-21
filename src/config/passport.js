@@ -25,6 +25,23 @@ passport.use(
         return done(null, false);
       }
       
+      // Handle admin-env user (authenticated via environment variables)
+      if (payload.id === 'admin-env') {
+        const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim();
+        if (payload.email === adminEmail && payload.role === 'admin') {
+          console.log('✅ Admin user authenticated via env:', adminEmail);
+          return done(null, {
+            _id: 'admin-env',
+            email: adminEmail,
+            name: 'Administrator',
+            role: 'admin'
+          });
+        }
+        console.log('❌ Admin-env token invalid');
+        return done(null, false);
+      }
+      
+      // Handle regular database users
       const user = await User.findById(payload.id).select('-password');
       
       if (user) {

@@ -7,7 +7,7 @@ export const getHeroes = async (req, res, next) => {
     const skip = (page - 1) * limit;
 
     const heroes = await Hero.find()
-      .sort({ createdAt: -1 })
+      .sort({ position: 1 })
       .skip(skip)
       .limit(limit);
 
@@ -141,6 +141,34 @@ export const deleteHero = async (req, res, next) => {
     res.json({
       success: true,
       message: 'Hero deleted successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const reorderHeroes = async (req, res, next) => {
+  try {
+    const { heroIds } = req.body;
+
+    if (!heroIds || !Array.isArray(heroIds)) {
+      res.status(400).json({
+        success: false,
+        message: 'heroIds array is required'
+      });
+      return;
+    }
+
+    // Update positions based on array order
+    const updatePromises = heroIds.map((id, index) =>
+      Hero.findByIdAndUpdate(id, { position: index }, { new: true })
+    );
+
+    await Promise.all(updatePromises);
+
+    res.json({
+      success: true,
+      message: 'Heroes reordered successfully'
     });
   } catch (error) {
     next(error);

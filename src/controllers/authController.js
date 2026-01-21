@@ -3,12 +3,74 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import JWT_CONFIG from '../config/jwt.js';
 
-const generateToken = (userId, email) => {
+const generateToken = (userId, email, role = 'admin') => {
   return jwt.sign(
-    { id: userId, email },
+    { id: userId, email, role },
     JWT_CONFIG.secret,
     { expiresIn: JWT_CONFIG.expire }
   );
+};
+
+// Admin login using environment variables
+export const adminLogin = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    // Validate input
+    if (!email || !password) {
+      res.status(400).json({
+        success: false,
+        message: 'Email and password are required'
+      });
+      return;
+    }
+
+    // Get admin credentials from environment variables
+    const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim();
+    const adminPassword = process.env.ADMIN_PASSWORD;
+
+    if (!adminEmail || !adminPassword) {
+      console.error('❌ Admin credentials not configured in environment variables');
+      res.status(500).json({
+        success: false,
+        message: 'Admin credentials not configured'
+      });
+      return;
+    }
+
+    // Validate credentials against environment variables
+    const inputEmail = email.toLowerCase().trim();
+    
+    if (inputEmail !== adminEmail || password !== adminPassword) {
+      console.log('❌ Admin login failed: Invalid credentials for:', inputEmail);
+      res.status(401).json({
+        success: false,
+        message: 'Invalid credentials'
+      });
+      return;
+    }
+
+    console.log('✅ Admin login successful for:', adminEmail);
+
+    // Generate token with admin role
+    const token = generateToken('admin-env', adminEmail, 'admin');
+
+    res.json({
+      success: true,
+      data: {
+        user: {
+          id: 'admin-env',
+          email: adminEmail,
+          name: 'Administrator',
+          role: 'admin'
+        },
+        token
+      }
+    });
+  } catch (error) {
+    console.error('Admin login error:', error);
+    next(error);
+  }
 };
 
 export const register = async (req, res, next) => {

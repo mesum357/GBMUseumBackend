@@ -59,6 +59,10 @@ const HeroSchema = new mongoose.Schema(
       type: String,
       enum: ['freedom-fighter', 'military', 'educator', 'cultural', 'political', 'religious'],
       required: [true, 'Category is required']
+    },
+    position: {
+      type: Number,
+      default: 0
     }
   },
   {
