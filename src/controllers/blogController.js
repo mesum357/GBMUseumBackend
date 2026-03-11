@@ -108,6 +108,10 @@ export const searchBlogs = async (req, res, next) => {
 
 export const createBlog = async (req, res, next) => {
   try {
+    if (req.file) {
+      req.body.image = `/uploads/blogs/${req.file.filename}`;
+    }
+    
     const blog = await Blog.create(req.body);
 
     res.status(201).json({
@@ -121,6 +125,10 @@ export const createBlog = async (req, res, next) => {
 
 export const updateBlog = async (req, res, next) => {
   try {
+    if (req.file) {
+      req.body.image = `/uploads/blogs/${req.file.filename}`;
+    }
+
     const blog = await Blog.findByIdAndUpdate(
       req.params.id,
       req.body,

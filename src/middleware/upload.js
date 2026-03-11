@@ -23,6 +23,8 @@ const storage = multer.diskStorage({
       uploadPath = path.join(uploadsDir, 'pdfs');
     } else if (file.fieldname === 'galleryImage') {
       uploadPath = path.join(uploadsDir, 'gallery');
+    } else if (file.fieldname === 'blogImage') {
+      uploadPath = path.join(uploadsDir, 'blogs');
     }
     
     if (!fs.existsSync(uploadPath)) {
@@ -40,7 +42,7 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (_req, file, cb) => {
-  if (file.fieldname === 'coverImage' || file.fieldname === 'galleryImage') {
+  if (file.fieldname === 'coverImage' || file.fieldname === 'galleryImage' || file.fieldname === 'blogImage') {
     // Accept image files
     if (file.mimetype.startsWith('image/')) {
       cb(null, true);
@@ -73,4 +75,5 @@ export const uploadBookFiles = upload.fields([
 ]);
 
 export const uploadGalleryImage = upload.single('galleryImage');
+export const uploadBlogImage = upload.single('blogImage');
 
